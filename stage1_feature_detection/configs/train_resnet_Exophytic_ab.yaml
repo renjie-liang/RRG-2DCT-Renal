@@ -1,0 +1,71 @@
+# Base configuration
+base:
+  device: "cuda"                # Automatically check availability
+  seed: 2025                      # Random seed for reproducibility
+  num_workers: 2                # DataLoader workers
+  log_dir: "./logs"             # Log directory
+  checkpoint_dir: "./checkpoints"  # Model save directory
+
+# Weights & Biases configuration
+wandb:
+  project: "kidney-analysis"  # W&B project name
+  entity: "liangrj5"      # Your W&B team/username (optional)
+  notes: "Multi-task learning for kidney lesion analysis"  # Run notes
+  tags: ["resnet50", "medical", "multitask"]  # Tags for organization
+
+# Data configuration
+data:
+  data_anno: "data/adjacent_1/annotation_coronal_fold_0.json"  # Annotation data file
+  image_dir: "data/2d_HU_array"           # Image directory
+  image_size: [512, 512]                  # Input image dimensions
+  batch_size: 32                           # Batch size
+  mask_holder: "unknown"                  # Mask directory placeholder
+  num_folds: 5                            # Number of cross-validation folds
+  data_splits:                            # Data split configuration
+    train: 0.7                            # Training set ratio
+    val: 0.15                             # Validation set ratio
+    test: 0.15                            # Test set ratio
+
+# Training configuration
+training:
+  epochs: 25                              # Total training epochs
+  learning_rate: 1e-4                     # Initial learning rate
+  weight_decay: 1e-5                      # L2 regularization
+  early_stopping_patience: 10             # Early stopping patience
+  optimizer: "adam"                       # Optimizer choice
+  scheduler:                              # Learning rate scheduler
+    name: "reduce_on_plateau"
+    factor: 0.1
+    patience: 5
+    mode: "min"
+
+# Model configuration
+model:
+  name: "resnet50"                        # Model architecture
+  pretrained: True                        # Use pretrained weights
+  unfreeze_layers: 4                      # Number of layers to unfreeze
+  dropout: 0.2                            # Dropout rate
+  task_heads:                             # Task-specific head configuration
+    hidden_size: 256                      # Hidden layer size
+    activation: "relu"                    # Activation function
+
+# Task definitions
+tasks:
+  Exophytic:
+    type: "anomaly_detection"
+    output_size: 1
+    class_names: ["exophytic", "endophytic"]
+    loss: "bce_with_logits"
+    reconstruction_weight: 1.0
+    anomaly_weight: 1.0
+    probability_threshold: 0.5
+
+
+
+augmentation:
+  value_clipping:
+    min: -1000
+    max: 1000
+  normalize:                             # Normalization
+    mean: [0.5]          # Standard ImageNet mean
+    std: [0.5]           # Standard ImageNet std

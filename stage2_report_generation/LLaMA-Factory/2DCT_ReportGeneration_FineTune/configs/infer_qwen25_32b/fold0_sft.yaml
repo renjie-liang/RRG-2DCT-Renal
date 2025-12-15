@@ -1,0 +1,22 @@
+### model
+model_name_or_path: /path/to/model_weights/Qwen2.5-VL-32B-Instruct
+adapter_name_or_path: 2DCT_ReportGeneration_FineTune/saves/qwen25_32b/fold0/checkpoint-20
+template: qwen2_vl
+infer_backend: huggingface  # choices: [huggingface, vllm, sglang]
+trust_remote_code: true
+output_dir: 2DCT_ReportGeneration_FineTune/saves/infer_qwen25_vl_32b/fold0
+
+dataset_dir: '2DCT_ReportGeneration_FineTune'
+media_dir: /path/to/image_data
+eval_strategy: steps
+eval_steps: 10
+eval_dataset: 2dct_fold0_val
+
+
+do_predict: true
+predict_with_generate: true
+greater_is_better: true
+load_best_model_at_end: true
+metric_for_best_model: eval_meteor-hf-dataset
+greater_is_better: true
+

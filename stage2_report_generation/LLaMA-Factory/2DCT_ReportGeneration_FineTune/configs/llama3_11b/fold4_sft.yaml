@@ -1,0 +1,54 @@
+### model
+model_name_or_path: /path/to/model_weights/Llama-3.2-11B-Vision-Instruct
+image_max_pixels: 262144
+trust_remote_code: true
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_rank: 8
+lora_target: all
+
+### dataset
+dataset_dir: '2DCT_ReportGeneration_FineTune'
+dataset: 2dct_fold4_train 
+media_dir: /path/to/image_data
+template: mllama
+cutoff_len: 4096
+overwrite_cache: true
+preprocessing_num_workers: 8
+disable_shuffling: true
+
+### output
+output_dir: 2DCT_ReportGeneration_FineTune/saves/llama3_11b/fold4
+logging_steps: 1
+save_steps: 20
+plot_loss: true
+overwrite_output_dir: true
+log_level: detail
+
+### train
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 8
+learning_rate: 1.0e-4
+num_train_epochs: 20.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.1
+bf16: true
+ddp_timeout: 180000000
+
+### eval
+eval_dataset: 2dct_fold4_val
+per_device_eval_batch_size: 4
+eval_strategy: steps
+eval_steps: 10
+
+### predict
+do_predict: true
+predict_with_generate: true
+
+greater_is_better: true
+load_best_model_at_end: true
+metric_for_best_model: eval_meteor-hf-dataset
+greater_is_better: true

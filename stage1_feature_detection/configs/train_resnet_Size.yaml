@@ -1,0 +1,60 @@
+base:
+  seed: 2025
+  num_workers: 2
+  log_dir: ./logs
+  checkpoint_dir: ./checkpoints
+  device: cuda
+  saves: saves
+data:
+  data_anno_dir: "data/coronal_sagittal/adjacent_0" 
+  image_dir: "/path/to/image_data"           # Image directory
+  image_size:
+  - 512
+  - 512
+  batch_size: 16
+  mask_holder: unknown
+training:
+  epochs: 30
+  learning_rate: 0.0001
+  weight_decay: 1.0e-05
+  early_stopping_patience: 10
+  optimizer: adam
+  scheduler:
+    name: reduce_on_plateau
+    factor: 0.1
+    patience: 5
+    mode: min
+model:
+  name: resnet50
+  pretrained: true
+  unfreeze_layers: 4
+  dropout: 0.2
+  patch_size: 16
+  attention_dropout: 0.1
+  hidden_dim: null
+  mlp_dim: null
+  num_heads: null
+  freeze_visual: true
+  gradient_checkpointing: false
+  feature_dim: 512
+  projection_dim: 256
+  task_heads:
+    hidden_size: 256
+    activation: relu
+    dropout: 0.1
+tasks:
+  Size_cm:
+    type: regression
+    output_size: 1
+    loss: mse
+    loss_weight: 1.0
+
+augmentation:
+  value_clipping:
+    min: -400
+    max: 400
+  normalize:
+    mean:
+    - 0.5
+    std:
+    - 0.5

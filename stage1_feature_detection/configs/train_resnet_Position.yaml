@@ -1,0 +1,61 @@
+# Base configuration
+base:
+  device: "cuda"                # Automatically check availability
+  seed: 2025                      # Random seed for reproducibility
+  num_workers: 2                # DataLoader workers
+  log_dir: "logs"             # Log directory
+  checkpoint_dir: "checkpoints"  # Model save directory
+  saves: 'saves'
+
+# Data configuration
+data:
+  data_anno_dir: "data/coronal_sagittal/adjacent_0" 
+  image_dir: "/path/to/image_data"          
+  image_size: [512, 512]                  # Input image dimensions
+  batch_size: 32                           # Batch size
+  mask_holder: "unknown"                  # Mask directory placeholder
+
+# Training configuration
+training:
+  epochs: 30                              # Total training epochs
+  learning_rate: 1e-4                     # Initial learning rate
+  weight_decay: 1e-5                      # L2 regularization
+  early_stopping_patience: 10             # Early stopping patience
+  optimizer: "adam"                       # Optimizer choice
+  scheduler:                              # Learning rate scheduler
+    name: "reduce_on_plateau"
+    factor: 0.1
+    patience: 5
+    mode: "min"
+
+# Model configuration
+model:
+  name: "resnet34"                        # Model architecture
+  pretrained: True                        # Use pretrained weights
+  unfreeze_layers: 4                      # Number of layers to unfreeze
+  dropout: 0.2                            # Dropout rate
+  task_heads:                             # Task-specific head configuration
+    hidden_size: 256                      # Hidden layer size
+    activation: "relu"                    # Activation function
+
+# Task definitions
+tasks:
+  Position:
+    type: "binary"                        # Binary classification
+    output_size: 1
+    class_names: ["left", "right"]
+    loss: "bce_with_logits"               # Loss function
+    loss_weight: 1.0
+    probability_threshold: 0.5
+
+
+# Data augmentation configuration
+augmentation:
+  value_clipping:
+    min: -200
+    max: 400
+  normalize:                             # Normalization
+    mean: [0.5]          # Standard ImageNet mean
+    std: [0.5]           # Standard ImageNet std
+
+

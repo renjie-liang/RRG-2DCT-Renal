@@ -1,0 +1,162 @@
+# Base configuration
+base:
+  device: "cuda"                # Automatically check availability
+  seed: 2025                      # Random seed for reproducibility
+  num_workers: 2                # DataLoader workers
+  log_dir: "./logs"             # Log directory
+  checkpoint_dir: "./checkpoints"  # Model save directory
+
+# Weights & Biases configuration
+wandb:
+  project: "kidney-analysis"  # W&B project name
+  entity: "liangrj5"      # Your W&B team/username (optional)
+  notes: "Multi-task learning for kidney lesion analysis"  # Run notes
+  tags: ["resnet50", "medical", "multitask"]  # Tags for organization
+
+# Data configuration
+data:
+  # data_anno: "data/neighbor/annotation_coronal.json"  # Annotation data file
+  data_anno: "data/basic/annotation_coronal.json"  # Annotation data file
+  # data_anno: "data/2DCT_annotations.json"  # Annotation data file
+
+  image_dir: "data/2d_HU_array"           # Image directory
+  image_size: [512, 512]                  # Input image dimensions
+  batch_size: 16                           # Batch size
+  mask_holder: "unknown"                  # Mask directory placeholder
+  num_folds: 5                            # Number of cross-validation folds
+  data_splits:                            # Data split configuration
+    train: 0.7                            # Training set ratio
+    val: 0.15                             # Validation set ratio
+    test: 0.15                            # Test set ratio
+
+# Training configuration
+training:
+  epochs: 25                              # Total training epochs
+  learning_rate: 1e-4                     # Initial learning rate
+  weight_decay: 1e-5                      # L2 regularization
+  early_stopping_patience: 10             # Early stopping patience
+  optimizer: "adam"                       # Optimizer choice
+  scheduler:                              # Learning rate scheduler
+    name: "reduce_on_plateau"
+    factor: 0.1
+    patience: 5
+    mode: "min"
+
+# Model configuration
+model:
+  name: "resnet152"                        # Model architecture
+  pretrained: True                        # Use pretrained weights
+  unfreeze_layers: 4                      # Number of layers to unfreeze
+  dropout: 0.2                            # Dropout rate
+  task_heads:                             # Task-specific head configuration
+    hidden_size: 256                      # Hidden layer size
+    activation: "relu"                    # Activation function
+
+# Task definitions
+tasks:
+  Position:
+    type: "binary"                        # Binary classification
+    output_size: 1
+    class_names: ["left", "right"]
+    loss: "bce_with_logits"               # Loss function
+    loss_weight: 1.0
+
+  # Size_cm:
+  #   type: "regression"                    # Regression task
+  #   output_size: 1
+  #   loss: "mse"                           # Mean squared error
+  #   loss_weight: 1.0
+
+  # Exophytic:
+  #   type: "binary"
+  #   output_size: 1
+  #   class_names: ["exophytic", "endophytic"]
+  #   loss: "bce_with_logits"
+  #   loss_weight: 1.0
+
+  # Attenuation:
+  #   type: "multiclass"                    # Multi-class classification
+  #   output_size: 3
+  #   class_names: ["hypoattenuating", "isoattenuating", "hyperattenuating"]
+  #   loss: "cross_entropy"
+  #   loss_weight: 1.0
+
+  # Enhancement:
+  #   type: "binary"
+  #   output_size: 1
+  #   class_names: ["enhancement", "non-enhancement"]
+  #   loss: "bce_with_logits"
+  #   loss_weight: 1.0
+
+  # Lesion:
+  #   type: "binary"
+  #   output_size: 1
+  #   class_names: [true, false]
+  #   loss: "bce_with_logits"
+  #   loss_weight: 1.0
+
+  # Cyst:
+  #   type: "binary"
+  #   output_size: 1
+  #   class_names: [true, false]
+  #   loss: "bce_with_logits"
+  #   loss_weight: 1.0
+
+  # Mass:
+  #   type: "binary"
+  #   output_size: 1
+  #   class_names: [true, false]
+  #   loss: "bce_with_logits"
+  #   loss_weight: 1.0
+
+  # Tumor:
+  #   type: "binary"
+  #   output_size: 1
+  #   class_names: [true, false]
+  #   loss: "bce_with_logits"
+  #   loss_weight: 1.0
+
+
+
+
+# Data augmentation configuration
+augmentation:
+  train:                                   # Training augmentations
+    resize: [512, 512]
+    # value_clipping:
+    #   min: -150
+    #   max: 500
+    # random_rotation: 15                    # Degrees (-15 to +15)
+
+    # random_horizontal_flip: True
+    # color_jitter:                          # Color adjustments
+    #   brightness: 0.1
+    #   contrast: 0.1
+    #   saturation: 0.1
+    #   hue: 0.02
+
+    # random_resized_crop:                   # Random cropping
+    #   scale: [0.8, 1.0]
+    #   ratio: [0.9, 1.1]
+  
+    # random_affine:                         # Geometric transforms
+    #   translate: [0.1, 0.1]
+    #   scale: [0.9, 1.1]
+
+    normalize:                             # Normalization
+      mean: [0.5]          # Standard ImageNet mean
+      std: [0.5]           # Standard ImageNet std
+  
+
+
+  val:                                     # Validation transforms
+    resize: [512, 512]
+    # value_clipping:
+    #   min: -150
+    #   max: 500
+
+    # center_crop: [224, 224]
+    normalize:
+      mean: [0.5]
+      std: [0.5]
+  

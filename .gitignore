@@ -1,0 +1,13 @@
+*__pycache__
+logs
+log
+logs_backup
+saves
+data
+figures
+checkpoints
+doctor
+wandb
+unused
+
+*.png
